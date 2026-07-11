@@ -1,0 +1,41 @@
+name: Build Ani Stopwatch APK
+
+on:
+  push:
+    paths:
+      - 'ani_stopwatch/**'
+      - '.github/workflows/build_ani_stopwatch.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Flutter project
+        run: |
+          flutter create --platforms=android --org com.hyungeun ani_stopwatch_build
+          cp ani_stopwatch/main.dart ani_stopwatch_build/lib/main.dart
+
+      - name: Set app name
+        run: |
+          sed -i 's/android:label="ani_stopwatch_build"/android:label="Ani Stopwatch"/' ani_stopwatch_build/android/app/src/main/AndroidManifest.xml
+
+      - name: Build release APK
+        working-directory: ani_stopwatch_build
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: cp ani_stopwatch_build/build/app/outputs/flutter-apk/app-release.apk Ani_Stopwatch_v001.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ani_Stopwatch_v001
+          path: Ani_Stopwatch_v001.apk
+          retention-days: 30
